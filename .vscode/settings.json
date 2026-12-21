@@ -1,0 +1,8 @@
+{
+  "godotTools.editorPath.godot4": "d:\\DEV\\godot\\Godot_v4.8-stable_win64.exe",
+  "files.exclude": {
+    "godotTools.lsp.headless": true,
+    "**/*.uid": true,
+    "**/.godot": true
+  }
+}

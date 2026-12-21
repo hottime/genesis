@@ -1,0 +1,65 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "1. Headless Server (시뮬레이션 서버)",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "port": 6007,
+            "address": "127.0.0.1",
+            "scene": "main",
+            "additional_options": "--headless -- --role=server  --planet-id=1"
+        },
+        {
+            "name": "2. God Observer (개발자 관측 뷰)",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "port": 6008,
+            "address": "127.0.0.1",
+            "scene": "main",
+            "additional_options": "-- --role=observer --window-title=GodObserver"
+        },
+        {
+            "name": "3. Neural Link Client A (플레이어 1)",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "port": 6009,
+            "address": "127.0.0.1",
+            "scene": "main",
+            "additional_options": "-- --role=player --player-id=1 --window-title=Player_A"
+        },
+        {
+            "name": "4. Neural Link Client B (플레이어 2)",
+            "type": "godot",
+            "request": "launch",
+            "project": "${workspaceFolder}",
+            "port": 6010,
+            "address": "127.0.0.1",
+            "scene": "main",
+            "additional_options": "-- --role=player --player-id=2 --window-title=Player_B"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "🚀 ALL: 서버 + 관측자 + 플레이어 1 동시 실행",
+            "configurations": [
+                "1. Headless Server (시뮬레이션 서버)",
+                "2. God Observer (개발자 관측 뷰)",
+                "3. Neural Link Client A (플레이어 1)"
+            ],
+            "stopAll": true
+        },
+        {
+            "name": "👥 MULTI: 서버 + 플레이어 2명 상호작용 테스트",
+            "configurations": [
+                "1. Headless Server (시뮬레이션 서버)",
+                "3. Neural Link Client A (플레이어 1)",
+                "4. Neural Link Client B (플레이어 2)"
+            ],
+            "stopAll": true
+        }
+    ]
+}
