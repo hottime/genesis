@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://chbnml7lil1f3"
+path="res://.godot/imported/pass_clear.glsl-5c8830b9a152c55f006dac75937ddadc.res"
+
+[deps]
+
+source_file="res://src/core/gpu/shaders/pass_clear.glsl"
+dest_files=["res://.godot/imported/pass_clear.glsl-5c8830b9a152c55f006dac75937ddadc.res"]
+
+[params]
+

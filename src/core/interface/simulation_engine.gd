@@ -6,6 +6,9 @@ var bonds: BondGraph
 var field: WorldField
 var solver: PhysicsSolver
 
+var use_gpu: bool = true
+var gpu_solver = null
+
 var current_tick: int = 0
 var initial_total_mass: float = 0.0
 var initial_total_energy: float = 0.0
@@ -15,6 +18,10 @@ func _init() -> void:
 	bonds = BondGraph.new()
 	field = WorldField.new()
 	solver = PhysicsSolver.new()
+	if use_gpu and ResourceLoader.exists("res://src/core/gpu/gpu_physics_solver.gd"):
+		var gpu_script = load("res://src/core/gpu/gpu_physics_solver.gd")
+		if gpu_script != null:
+			gpu_solver = gpu_script.new()
 
 func initialize_cosmos(seed_value: int, total_particles: int, element_ratios: Dictionary = {}) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -24,6 +31,7 @@ func initialize_cosmos(seed_value: int, total_particles: int, element_ratios: Di
 	pool.initialize(total_particles, defs)
 	bonds = BondGraph.new()
 	current_tick = 0
+	field.world_radius = 1400.0
 
 	var ratios: Dictionary = {
 		ParticleDefinition.Type.CORE_METAL: 0.12,
@@ -57,25 +65,77 @@ func initialize_cosmos(seed_value: int, total_particles: int, element_ratios: Di
 		pool.type_ids[i] = chosen_type
 
 		var angle: float = rng.randf() * TAU
-		var dist: float = rng.randf_range(10.0, field.world_radius * 0.90)
-		var pos := Vector2(cos(angle), sin(angle)) * dist
-		pool.positions[i] = pos
-
+		var dist: float = rng.randf_range(15.0, 520.0)
+		pool.positions[i] = Vector2(cos(angle), sin(angle)) * dist
 		var tangent := Vector2(-sin(angle), cos(angle))
-		var orbital_speed: float = sqrt(1400.0 / maxf(dist, 20.0)) * 8.0
+		var orbital_speed: float = sqrt(2800.0 / maxf(dist, 25.0)) * 5.5
 		pool.velocities[i] = tangent * orbital_speed
 
-		pool.temperatures[i] = rng.randf_range(150.0, 240.0)
-		pool.stored_energies[i] = rng.randf_range(8.0, 22.0)
+		pool.temperatures[i] = rng.randf_range(160.0, 250.0)
+		pool.stored_energies[i] = rng.randf_range(10.0, 25.0)
 
 	field.update_center_of_mass(pool)
 	initial_total_mass = pool.get_total_mass()
 	initial_total_energy = pool.get_total_energy()
+	if gpu_solver != null:
+		gpu_solver.mark_dirty()
+
+## 외부 우주에서 얼음(물)·유기물·광물 운석 물질 유입 (본 행성 성장 및 환경 조성)
+func inject_meteor_matter(added_count: int = 400) -> void:
+	var old_count: int = pool.count
+	var new_count: int = old_count + added_count
+
+	pool.count = new_count
+	pool.type_ids.resize(new_count)
+	pool.positions.resize(new_count)
+	pool.velocities.resize(new_count)
+	pool.forces.resize(new_count)
+	pool.temperatures.resize(new_count)
+	pool.electric_potentials.resize(new_count)
+	pool.stored_energies.resize(new_count)
+	pool.lineage_ids.resize(new_count)
+	pool.polarities.resize(new_count)
+	pool.bond_counts.resize(new_count)
+
+	var impact_angle: float = randf() * TAU
+	var spawn_center: Vector2 = field.center_of_mass + Vector2(cos(impact_angle), sin(impact_angle)) * 480.0
+	var inward_vel: Vector2 = -Vector2(cos(impact_angle), sin(impact_angle)) * 165.0
+
+	for i in range(old_count, new_count):
+		var r: float = randf()
+		if r < 0.50:
+			pool.type_ids[i] = ParticleDefinition.Type.FLUID
+		elif r < 0.75:
+			pool.type_ids[i] = ParticleDefinition.Type.ENERGY
+		elif r < 0.90:
+			pool.type_ids[i] = ParticleDefinition.Type.CATALYST
+		else:
+			pool.type_ids[i] = ParticleDefinition.Type.STRUCTURAL
+
+		pool.positions[i] = spawn_center + Vector2(randf_range(-35.0, 35.0), randf_range(-35.0, 35.0))
+		pool.velocities[i] = inward_vel + Vector2(randf_range(-15.0, 15.0), randf_range(-15.0, 15.0))
+		pool.forces[i] = Vector2.ZERO
+		pool.temperatures[i] = 180.0
+		pool.stored_energies[i] = 20.0
+		pool.electric_potentials[i] = 0.0
+		pool.lineage_ids[i] = 0
+		pool.polarities[i] = 0
+		pool.bond_counts[i] = 0
+
+	field.update_center_of_mass(pool)
+	initial_total_mass = pool.get_total_mass()
+	initial_total_energy = pool.get_total_energy()
+	if gpu_solver != null:
+		gpu_solver.mark_dirty()
 
 func advance_ticks(tick_count: int, dt: float = 0.0166) -> void:
-	for _t in tick_count:
-		solver.step(pool, bonds, field, dt)
-		current_tick += 1
+	if use_gpu and gpu_solver != null and gpu_solver.is_gpu_ready:
+		gpu_solver.step_burst(pool, field, tick_count, dt)
+		current_tick += tick_count
+	else:
+		for _t in tick_count:
+			solver.step(pool, bonds, field, dt)
+			current_tick += 1
 
 func verify_conservation() -> Dictionary:
 	var current_mass: float = pool.get_total_mass()
@@ -149,3 +209,9 @@ func import_snapshot(data: PackedByteArray) -> void:
 	bonds.bond_energies = state["bond_energies"]
 	bonds.bond_conductances = state["bond_conductances"]
 	field.update_center_of_mass(pool)
+	if gpu_solver != null:
+		gpu_solver.mark_dirty()
+
+func shutdown() -> void:
+	if gpu_solver != null and gpu_solver.has_method("shutdown"):
+		gpu_solver.shutdown()

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bnfgdu3p2q7cq"
+path="res://.godot/imported/pass1_interactions.glsl-e19b9a3438612b364eb5b1dd00f88429.res"
+
+[deps]
+
+source_file="res://src/core/gpu/shaders/pass1_interactions.glsl"
+dest_files=["res://.godot/imported/pass1_interactions.glsl-e19b9a3438612b364eb5b1dd00f88429.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dkle8y85i8wd5"
+path="res://.godot/imported/pass2_integrate.glsl-626c39863cf79e98de371028d8acccf3.res"
+
+[deps]
+
+source_file="res://src/core/gpu/shaders/pass2_integrate.glsl"
+dest_files=["res://.godot/imported/pass2_integrate.glsl-626c39863cf79e98de371028d8acccf3.res"]
+
+[params]
+

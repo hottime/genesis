@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cwmtg1ynea34p"
+path="res://.godot/imported/pass0_grid.glsl-66860d23a949e27393857bbe71b66d0f.res"
+
+[deps]
+
+source_file="res://src/core/gpu/shaders/pass0_grid.glsl"
+dest_files=["res://.godot/imported/pass0_grid.glsl-66860d23a949e27393857bbe71b66d0f.res"]
+
+[params]
+
